@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Content Agent · Business & Argent</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4af37; --gold-dim: #d4af3718;
+    --bg: #080808; --card: #0d0d0d;
+    --border: #1e1e1e; --text: #ccc; --muted: #555;
+  }
+  body { background: var(--bg); color: #fff; font-family: 'DM Sans', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+  header { border-bottom: 1px solid var(--border); padding: 24px 32px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 38px; height: 38px; background: linear-gradient(135deg, #d4af37, #8b6914); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text h1 { font-size: 17px; font-weight: 700; }
+  .logo-text p { color: var(--muted); font-size: 12px; font-family: monospace; margin-top: 2px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 36px 24px 0; }
+  .api-banner { background: #1a0f00; border: 1px solid #d4af3740; border-radius: 12px; padding: 16px 20px; margin-bottom: 28px; display: flex; align-items: center; gap: 14px; }
+  .api-banner input { flex: 1; background: transparent; border: none; color: var(--gold); font-size: 13px; font-family: monospace; outline: none; min-width: 0; }
+  .api-banner input::placeholder { color: #664a00; }
+  .api-banner label { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 28px; }
+  .tab { flex: 1; padding: 13px 0; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .tab.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; color: #666; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .field select, .field input[type="text"] { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 13px 16px; font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; appearance: none; }
+  .tones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tone-btn { padding: 9px 18px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .tone-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  #generateBtn { width: 100%; padding: 16px; background: linear-gradient(135deg, #d4af37, #9a7d20); border: none; border-radius: 12px; color: #080808; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'DM Sans', sans-serif; }
+  #generateBtn:disabled { background: #1a1a1a; color: var(--muted); cursor: not-allowed; }
+  .spinner { width: 20px; height: 20px; border: 2.5px solid #33333366; border-top-color: #888; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #error { display: none; color: #e05c5c; text-align: center; margin-top: 14px; font-size: 13px; background: #1a0000; border: 1px solid #e05c5c33; border-radius: 8px; padding: 12px; }
+  #result { margin-top: 36px; display: none; animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .divider { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-label { color: #333; font-size: 11px; font-family: monospace; white-space: nowrap; }
+  .content-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .content-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .content-card-label { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .copy-btn { background: transparent; border: 1px solid #ffffff18; color: #888; border-radius: 6px; padding: 4px 12px; font-size: 11px; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .copy-btn.copied { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .content-card p { color: var(--text); font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
+  #history { margin-top: 48px; display: none; }
+  .history-title { color: #333; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+  .history-item { background: #0a0a0a; border: 1px solid #141414; border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .history-item-label { color: #666; font-size: 13px; }
+  .history-item-time { color: #333; font-size: 11px; font-family: monospace; }
+  @media (max-width: 500px) { header { padding: 18px 20px; } .container { padding: 24px 16px 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦</div>
+  <div class="logo-text">
+    <h1>Content Agent</h1>
+    <p>Business & Argent · Pinterest × Instagram</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="api-banner">
+    <label>🔑 Clé API</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-api03-..." />
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-platform="Pinterest" onclick="selectPlatform(this)">📌 Pinterest</button>
+    <button class="tab" data-platform="Instagram" onclick="selectPlatform(this)">📸 Instagram</button>
+  </div>
+
+  <div class="field">
+    <label>Sujet</label>
+    <select id="topicSelect">
+      <option>Liberté financière</option>
+      <option>Revenus passifs</option>
+      <option>Mindset millionnaire</option>
+      <option>Investissement débutant</option>
+      <option>Side hustle</option>
+      <option>Épargne intelligente</option>
+      <option>Sortir du salariat</option>
+      <option>Entrepreneuriat en ligne</option>
+      <option>Budget personnel</option>
+      <option>Crypto & Web3</option>
+      <option>Dropshipping</option>
+      <option>Créer un business en ligne</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Ou tape ton propre sujet</label>
+    <input type="text" id="customTopic" placeholder="Ex : Vendre des produits digitaux..." />
+  </div>
+
+  <div class="field">
+    <label>Ton</label>
+    <div class="tones">
+      <button class="tone-btn active" onclick="selectTone(this)">Inspirant</button>
+      <button class="tone-btn" onclick="selectTone(this)">Éducatif</button>
+      <button class="tone-btn" onclick="selectTone(this)">Provocateur</button>
+      <button class="tone-btn" onclick="selectTone(this)">Storytelling</button>
+    </div>
+  </div>
+
+  <button id="generateBtn" onclick="generate()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btnText">✦ Générer le contenu</span>
+  </button>
+
+  <div id="error"></div>
+  <div id="result"></div>
+
+  <div id="history">
+    <div class="history-title">Historique récent</div>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<script>
+  let platform = "Pinterest";
+  let tone = "Inspirant";
+  let historyData = [];
+
+  function selectPlatform(btn) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    platform = btn.dataset.platform;
+  }
+
+  function selectTone(btn) {
+    document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    tone = btn.textContent;
+  }
+
+  function fmtTime(d) {
+    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text);
+    btn.textContent = '✓ Copié';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 1800);
+  }
+
+  function renderCards(data, plt) {
+    const cards = plt === 'Pinterest'
+      ? [
+          { label: '🏷 Titre', content: data.titre || '' },
+          { label: '📎 Sous-titre', content: data.sous_titre || '' },
+          { label: '📝 Description SEO', content: data.description || '' },
+          { label: '# Hashtags', content: data.hashtags || '' },
+        ]
+      : [
+          { label: '⚡ Accroche', content: data.accroche || '' },
+          { label: '✍️ Caption', content: data.caption || '' },
+          { label: '# Hashtags', content: data.hashtags || '' },
+        ];
+
+    return cards.filter(c => c.content).map(c => `
+      <div class="content-card">
+        <div class="content-card-header">
+          <span class="content-card-label">${c.label}</span>
+          <button class="copy-btn" onclick="copyText(decodeURIComponent('${encodeURIComponent(c.content)}'), this)">Copier</button>
+        </div>
+        <p>${c.content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+      </div>
+    `).join('');
+  }
+
+  function showResult(entry) {
+    const div = document.getElementById('result');
+    div.style.display = 'block';
+    div.innerHTML = `
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-label">${entry.platform} · ${entry.tone} · ${fmtTime(entry.ts)}</span>
+        <div class="divider-line"></div>
+      </div>
+      ${renderCards(entry.data, entry.platform)}
+    `;
+  }
+
+  function addToHistory(entry) {
+    historyData.unshift(entry);
+    if (historyData.length <= 1) return;
+    const histDiv = document.getElementById('history');
+    const listDiv = document.getElementById('historyList');
+    histDiv.style.display = 'block';
+    listDiv.innerHTML = historyData.slice(1, 6).map((h, i) => `
+      <div class="history-item" onclick='showResult(historyData[${i + 1}])'>
+        <span class="history-item-label">${h.platform === 'Pinterest' ? '📌' : '📸'} ${h.topic} · ${h.tone}</span>
+        <span class="history-item-time">${fmtTime(h.ts)}</span>
+      </div>
+    `).join('');
+  }
+
+  function extractJSON(text) {
+    // Try direct parse first
+    try { return JSON.parse(text); } catch(e) {}
+    // Try to find JSON object in the text
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match) {
+      try { return JSON.parse(match[0]); } catch(e) {}
+    }
+    return null;
+  }
+
+  async function generate() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (!apiKey) { showError('Entre ta clé API Anthropic pour commencer.'); return; }
+
+    const topic = document.getElementById('customTopic').value.trim()
+      || document.getElementById('topicSelect').value;
+
+    setLoading(true);
+    clearError();
+
+    const isPinterest = platform === 'Pinterest';
+
+    const systemPrompt = `Tu es un expert en marketing de contenu. Tu réponds TOUJOURS et UNIQUEMENT avec un objet JSON valide. Pas de texte avant, pas de texte après, pas de backticks, pas de markdown. Juste le JSON brut.`;
+
+    const userPrompt = isPinterest
+      ? `Génère du contenu pour un pin Pinterest sur : "${topic}"
+Ton : ${tone}
+Niche : business et argent
+JSON requis (ces 4 clés exactement) :
+{"titre":"...","sous_titre":"...","description":"...","hashtags":"..."}`
+      : `Génère une caption Instagram sur : "${topic}"
+Ton : ${tone}
+Niche : business et argent
+JSON requis (ces 3 clés exactement) :
+{"accroche":"...","caption":"...","hashtags":"..."}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1200,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) {
+        showError('Erreur API : ' + data.error.message);
+        return;
+      }
+
+      // Extract text from response
+      const rawText = (data.content || [])
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('')
+        .trim();
+
+      // Parse JSON robustly
+      const parsed = extractJSON(rawText);
+
+      if (!parsed) {
+        showError('Réponse invalide. Réessaie.');
+        console.error('Raw response:', rawText);
+        return;
+      }
+
+      const entry = { platform, topic, tone, data: parsed, ts: new Date() };
+      showResult(entry);
+      addToHistory(entry);
+
+    } catch (e) {
+      showError('Erreur réseau. Vérifie ta connexion et ta clé API.');
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = on;
+    document.getElementById('spinner').style.display = on ? 'block' : 'none';
+    document.getElementById('btnText').textContent = on ? 'Génération...' : '✦ Générer le contenu';
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function clearError() {
+    const el = document.getElementById('error');
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+</script>
+
+</body>
+</html>
